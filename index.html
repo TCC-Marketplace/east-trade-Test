@@ -148,6 +148,29 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<!-- [FIX-SPLASH-FLASH] รีเฟรช/F5 แล้วโลโก้ Splash (ครึ่งวงกลม) แว้บขึ้นมาแล้วหาย: เดิม #tcc-splash ถูกวาดตั้งแต่ parser อ่านถึง HTML (ไฟล์ใหญ่ ~4MB) แล้ว initSplash ท้ายไฟล์ค่อยสั่งซ่อนทีหลัง
+     แก้: ตัดสินใจ "ข้าม Splash หรือไม่" ที่นี่ก่อนเริ่มวาดหน้า ด้วยเงื่อนไขเดียวกับ initSplash (มี hash / กลับจาก Whale / มี view-state ที่จำไว้ ≤12 ชม. และไม่ใช่ login) → ใส่ class ที่ <html> ให้ CSS ซ่อน Splash ตั้งแต่เฟรมแรก
+     เปิดแอปครั้งแรก (ไม่มีสถานะ) ยังแสดง Splash เต็มตามเดิม · ไม่แตะลอจิก initSplash -->
+<script>
+(function(){
+  try {
+    var q = location.search || '';
+    if (/[?&]ref=/.test(q)) return;                         // มี ?ref= → initSplash redirect เอง
+    var skip = false;
+    if (location.hash && location.hash.replace('#','')) skip = true;
+    try { if (sessionStorage.getItem('_returnFromWhale')) skip = true; } catch(e) {}
+    if (!skip) {
+      try {
+        var v = JSON.parse(sessionStorage.getItem('tcc_view_state') || 'null');
+        if (v && v.page && v.page !== 'login' && (Date.now() - (v.t || 0)) <= 12 * 3600 * 1000) skip = true;
+      } catch(e) {}
+    }
+    if (skip) document.documentElement.className += ' tcc-nosplash';
+  } catch(e) {}
+})();
+</script>
+<style>html.tcc-nosplash #tcc-splash{display:none!important}</style>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Trader Cafe Club - TCC Trader Agency</title>
