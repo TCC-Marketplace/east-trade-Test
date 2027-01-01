@@ -3763,6 +3763,7 @@ function swap(n){
   w.lastChild.textContent=m[0];
   f.append(s.slice(last,m.index),w);last=re.lastIndex;
  }
+ if(!last)return;   // ไม่มีอะไรถูกแปลง ห้ามแทนที่ข้อความเดิม (เดิมทำให้วนไม่รู้จบจนหน้าค้าง)
  f.append(s.slice(last));n.replaceWith(f);
 }
 function walk(r){
